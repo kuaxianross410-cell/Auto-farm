@@ -1,0 +1,70 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local toggleEvent = ReplicatedStorage:WaitForChild("ToggleAutoKill")
+local player = game.Players.LocalPlayer
+
+-- Main Screen GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "AutoKillGUI"
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Frame to hold buttons
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 220, 0, 120)
+frame.Position = UDim2.new(0.5, -110, 0.7, 0)
+frame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+frame.Parent = screenGui
+
+-- Auto-Kill Button
+local autoKillButton = Instance.new("TextButton")
+autoKillButton.Size = UDim2.new(1, -20, 0, 50)
+autoKillButton.Position = UDim2.new(0, 10, 0, 10)
+autoKillButton.Text = "Auto-Kill: OFF"
+autoKillButton.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+autoKillButton.TextScaled = true
+autoKillButton.Parent = frame
+
+-- Hide/Show Button
+local hideButton = Instance.new("TextButton")
+hideButton.Size = UDim2.new(1, -20, 0, 40)
+hideButton.Position = UDim2.new(0, 10, 0, 70)
+hideButton.Text = "Hide UI"
+hideButton.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+hideButton.TextScaled = true
+hideButton.Parent = frame
+
+-- Logic
+local enabled = false
+autoKillButton.MouseButton1Click:Connect(function()
+	enabled = not enabled
+	if enabled then
+		autoKillButton.Text = "Auto-Kill: ON"
+		autoKillButton.BackgroundColor3 = Color3.fromRGB(50, 255, 50)
+	else
+		autoKillButton.Text = "Auto-Kill: OFF"
+		autoKillButton.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+	end
+	toggleEvent:FireServer(enabled)
+end)
+
+-- Hide/Show logic
+local hidden = false
+hideButton.MouseButton1Click:Connect(function()
+	hidden = not hidden
+	frame.Visible = not hidden
+	if hidden then
+		-- Show a small reopen button in corner
+		local reopenButton = Instance.new("TextButton")
+		reopenButton.Size = UDim2.new(0, 80, 0, 30)
+		reopenButton.Position = UDim2.new(0, 10, 0, 10)
+		reopenButton.Text = "Show UI"
+		reopenButton.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+		reopenButton.TextScaled = true
+		reopenButton.Parent = screenGui
+
+		reopenButton.MouseButton1Click:Connect(function()
+			frame.Visible = true
+			reopenButton:Destroy()
+			hidden = false
+		end)
+	end
+end)
